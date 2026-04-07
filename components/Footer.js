@@ -1,37 +1,54 @@
-"use client";
-
-import { usePathname } from "next/navigation";
+import Link from "next/link";
 
 export default function Footer() {
-  const pathname = usePathname();
-  
-  // Minimal or no footer on home and projects grid
-  if (pathname === "/" || pathname === "/projects") return null;
-
   return (
-    <footer className="w-full py-10 px-5vw border-t border-black/10 mt-20">
-      <div className="container mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div>
-          <h3 className="font-playfair text-xl font-bold mb-2">JAIPUR DESIGN & ARCHITECT</h3>
-          <p className="text-sm text-gray-500 max-w-sm">
-            Architecture, Interior Design, Estimation, Project Management, Valuation
+    <footer className="w-full bg-[var(--bg-color)] border-t border-[var(--text-primary)]/10 py-16 md:py-24">
+      <div className="container mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8">
+        
+        {/* Brand Section */}
+        <div className="col-span-1 md:col-span-2">
+          <Link 
+            href="/" 
+            className="text-3xl md:text-4xl font-playfair font-bold tracking-tighter text-[var(--accent-gold)] mb-6 block"
+          >
+            VISION <span className="text-[var(--text-primary)] font-light">ARCHITECTS</span>
+          </Link>
+          <p className="text-[var(--text-primary)]/60 text-sm max-w-xs uppercase tracking-widest leading-relaxed">
+            Architectural Excellence & Holistic Interior Design. Located in the heart of Jaipur.
           </p>
         </div>
-        
-        <div className="flex flex-col md:text-right gap-2">
-          <p className="text-sm">69, Ashok Vihar, New Sanganer Rd</p>
-          <p className="text-sm">Mansarovar, Jaipur, Rajasthan 302020</p>
-          <a href="tel:09782533092" className="text-[#C4956A] hover:text-black text-sm font-medium transition-colors">
-            097825 33092
-          </a>
+
+        {/* Quick Links */}
+        <div>
+          <h4 className="text-[var(--text-primary)] text-xs uppercase tracking-widest font-semibold mb-6">Explore</h4>
+          <ul className="flex flex-col gap-3">
+            <li><Link href="/projects" className="text-[var(--text-primary)]/70 hover:text-[var(--accent-gold)] transition-colors text-sm uppercase tracking-wider">Catalog</Link></li>
+            <li><Link href="/about" className="text-[var(--text-primary)]/70 hover:text-[var(--accent-gold)] transition-colors text-sm uppercase tracking-wider">Journal</Link></li>
+            <li><Link href="/contact" className="text-[var(--text-primary)]/70 hover:text-[var(--accent-gold)] transition-colors text-sm uppercase tracking-wider">Studio</Link></li>
+          </ul>
+        </div>
+
+        {/* Global Reach */}
+        <div>
+          <h4 className="text-[var(--text-primary)] text-xs uppercase tracking-widest font-semibold mb-6">Contact</h4>
+          <p className="text-[var(--text-primary)]/70 text-sm mb-4 leading-relaxed uppercase tracking-wider">
+            Sector 7, Malviya Nagar<br />
+            Jaipur, Rajasthan 302017
+          </p>
+          <p className="text-[var(--text-primary)]/70 text-sm uppercase tracking-wider">
+            +91 96640 63699
+          </p>
         </div>
       </div>
-      
-      <div className="container mx-auto mt-12 flex flex-col md:flex-row justify-between items-center text-xs text-gray-400">
-        <p>© {new Date().getFullYear()} Jaipur Design & Architect. All rights reserved.</p>
-        <div className="flex gap-4 mt-4 md:mt-0">
-          <a href="#" className="hover:text-black transition-colors">Instagram</a>
-          <a href="#" className="hover:text-black transition-colors">LinkedIn</a>
+
+      {/* Copyright Line */}
+      <div className="container mx-auto px-6 md:px-12 mt-24 pt-8 border-t border-[var(--text-primary)]/5 flex flex-col md:flex-row justify-between items-center gap-6">
+        <p className="text-[var(--text-primary)]/30 text-[10px] uppercase tracking-[0.2em]">
+          &copy; {new Date().getFullYear()} Vision Architects. All Rights Reserved.
+        </p>
+        <div className="flex gap-8">
+          <p className="text-[var(--text-primary)]/30 text-[10px] uppercase tracking-[0.2em] cursor-pointer hover:text-[var(--text-primary)] transition-colors">Privacy</p>
+          <p className="text-[var(--text-primary)]/30 text-[10px] uppercase tracking-[0.2em] cursor-pointer hover:text-[var(--text-primary)] transition-colors">Terms</p>
         </div>
       </div>
     </footer>

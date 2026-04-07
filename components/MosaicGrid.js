@@ -1,156 +1,117 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { projectsData } from "@/data/projects";
-import ProjectDetail from "./ProjectDetail";
+import { useEffect, useRef } from 'react';
+import Image from 'next/image';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
+import { projectsData } from '@/data/projects';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function MosaicGrid() {
-  const [selectedProject, setSelectedProject] = useState(null);
   const containerRef = useRef(null);
-  const watermarkRef = useRef(null);
-
-  // Triple the data set to ensure seamless infinite looping (Powerhouse signature)
+  const titleRef = useRef(null);
+  
+  // Triple the data for a seamless infinite loop
   const loopData = [...projectsData, ...projectsData, ...projectsData];
 
-  // Split projects into 5 columns for desktop
-  const colCount = 5;
-  const cols = Array.from({ length: colCount }, (_, i) => 
-    loopData.filter((_, idx) => idx % colCount === i)
-  );
-
   useEffect(() => {
-    let gsap, ScrollTrigger;
-    const initGSAP = async () => {
-      const gsapModule = await import("gsap");
-      const stModule = await import("gsap/ScrollTrigger");
-      gsap = gsapModule.gsap;
-      ScrollTrigger = stModule.ScrollTrigger;
-      gsap.registerPlugin(ScrollTrigger);
-
-      // Watermark — fixed/sticky parallax
-      if (watermarkRef.current) {
-        gsap.to(watermarkRef.current, {
-          yPercent: -20,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
+    // Parallax Title
+    gsap.to(titleRef.current, {
+      yPercent: -20,
+      ease: "none",
+      scrollTrigger: {
+        trigger: containerRef.current,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: true
       }
+    });
 
-      // Multi-speed parallax tracks
-      const colNodes = gsap.utils.toArray(".mosaic-column");
-      const speeds = [20, 90, 40, 130, 60];
-
-      colNodes.forEach((col, i) => {
-        gsap.to(col, {
-          y: -speeds[i], // subtle vertical drift per column
-          ease: "none",
+    // Staggered reveals for images
+    const images = gsap.utils.toArray('.mosaic-item');
+    images.forEach((img, i) => {
+      gsap.fromTo(img, 
+        { opacity: 0, y: 100 },
+        { 
+          opacity: 1, 
+          y: 0,
+          duration: 1.5,
+          ease: "power4.out",
           scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
+            trigger: img,
+            start: "top bottom-=100",
+            toggleActions: "play none none reverse"
           }
-        });
-      });
+        }
+      );
+    });
 
-      // Unified Reveal for all cards
-      const cards = gsap.utils.toArray(".mosaic-card-inner");
-      cards.forEach((card) => {
-        gsap.fromTo(
-          card,
-          { clipPath: "inset(100% 0% 0% 0%)" },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            duration: 1.2,
-            ease: "power3.inOut",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 95%",
-              toggleActions: "play none none reverse",
-            }
-          }
-        );
+    // Multi-track Parallax for columns
+    const columns = gsap.utils.toArray('.mosaic-col');
+    columns.forEach((col, i) => {
+      const speed = 1 + (i * 0.2); // Each column scrolls at different speed
+      gsap.to(col, {
+        y: -300 * speed,
+        ease: "none",
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: true
+        }
       });
-    };
+    });
 
-    initGSAP();
     return () => {
-      import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
-        ScrollTrigger.getAll().forEach((t) => t.kill());
-      });
+      ScrollTrigger.getAll().forEach(t => t.kill());
     };
   }, []);
 
-  const Card = ({ project }) => (
-    <div 
-      className="mosaic-card group relative mb-4 cursor-pointer"
-      onClick={() => setSelectedProject(project)}
-    >
-      <div className="mosaic-card-inner relative overflow-hidden bg-gray-50" style={{ aspectRatio: project.aspectRatio === "aspect-video" ? "16/9" : project.aspectRatio === "aspect-square" || project.aspectRatio === "aspect-[1/1]" ? "1/1" : project.aspectRatio === "aspect-[9/16]" ? "9/16" : "4/5" }}>
-        <Image
-          src={project.image}
-          alt={project.title}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 20vw"
-          className="object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-105"
-        />
-        
-        {/* Hover Text Reveal — Hidden under images until hover */}
-        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col items-center justify-center p-4 text-center z-10">
-          <span className="text-[10px] tracking-[0.4em] uppercase text-white/70 mb-2 font-inter translate-y-3 group-hover:translate-y-0 transition-transform duration-700">
-            {project.category}
-          </span>
-          <h3 className="font-playfair text-white text-lg md:text-xl leading-tight translate-y-3 group-hover:translate-y-0 transition-transform duration-700 delay-100 italic">
-            {project.title}
-          </h3>
-          <span className="mt-4 text-[9px] uppercase tracking-widest text-white/50 font-inter border-t border-white/20 pt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-700 delay-200">
-            Discover
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-
   return (
-    <>
-      <section ref={containerRef} className="relative pt-40 pb-20 px-4 overflow-hidden">
-        {/* Massive Fixed/Parallax Watermark */}
-        <div
-          ref={watermarkRef}
-          className="fixed inset-0 flex items-center justify-center pointer-events-none select-none z-0"
-        >
-          <span className="font-inter font-black text-[35vw] leading-none tracking-tighter uppercase opacity-[0.03]" style={{ color: "black" }}>
-            JAIPUR
-          </span>
-        </div>
+    <div ref={containerRef} className="relative w-full bg-[var(--bg-color)] py-24 overflow-hidden">
+      
+      {/* Massive Background Watermark */}
+      <div 
+        ref={titleRef}
+        className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center pointer-events-none z-0"
+      >
+        <h1 className="text-[20vw] font-playfair font-black text-[var(--text-primary)]/5 uppercase tracking-[0.1em] select-none leading-none">
+          VISION
+        </h1>
+      </div>
 
-        {/* Triple-Duplicated Grid for Endless Loop */}
-        <div className="relative z-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          {cols.map((colProjects, i) => (
-            <div 
-              key={i} 
-              className={`mosaic-column flex flex-col ${i % 2 !== 0 ? 'mt-12 md:mt-24' : ''}`}
-            >
-              {colProjects.map((project, idx) => (
-                <Card key={`${project.id}-${i}-${idx}`} project={project} />
+      <div className="container mx-auto px-6 relative z-10">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-8">
+          
+          {/* Column structure for parallax differentiation */}
+          {[0, 1, 2, 3, 4].map((colIndex) => (
+            <div key={colIndex} className="mosaic-col flex flex-col gap-4 md:gap-8 mt-12">
+              {loopData.filter((_, i) => i % 5 === colIndex).map((project, i) => (
+                <div 
+                  key={`${project.id}-${i}`}
+                  className="mosaic-item group relative w-full overflow-hidden bg-black/5 aspect-[4/5] md:aspect-[3/4]"
+                >
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    className="object-cover transition-transform duration-1000 group-hover:scale-110 grayscale group-hover:grayscale-0 opacity-80 group-hover:opacity-100"
+                    sizes="(max-width: 768px) 50vw, 20vw"
+                  />
+                  
+                  {/* Subtle info overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
+                    <p className="text-[var(--accent-gold)] text-[10px] uppercase tracking-widest mb-1">{project.category}</p>
+                    <h3 className="text-white text-lg font-playfair">{project.title}</h3>
+                  </div>
+                </div>
               ))}
             </div>
           ))}
+          
         </div>
-      </section>
-
-      {selectedProject && (
-        <ProjectDetail
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
-      )}
-    </>
+      </div>
+    </div>
   );
 }

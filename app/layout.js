@@ -12,8 +12,8 @@ const playfair = Playfair_Display({
 });
 
 export const metadata = {
-  title: "Jaipur Design & Architect",
-  description: "Award-winning architecture and interior design firm in Jaipur, Rajasthan. We design spaces that tell your story.",
+  title: "Vision Architects | Our vision to resonance with your dreams",
+  description: "Leading architects in Jaipur, Rajasthan. Vision Architects, located in Malviya Nagar, provides expert architectural and interior design services tailored to your needs.",
 };
 
 export default function RootLayout({ children }) {
