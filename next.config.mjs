@@ -13,8 +13,6 @@ const nextConfig = {
       },
     ],
   },
-  // Disable font optimization if the build environment has restricted internet access
-  optimizeFonts: false,
 };
 
 export default nextConfig;

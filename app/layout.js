@@ -22,7 +22,9 @@ export default function RootLayout({ children }) {
       <body className={`${inter.variable} ${playfair.variable} ${inter.className}`}>
         <SmoothScroll>
           <Navigation />
-          {children}
+          <div className="relative z-10 bg-[var(--bg-color)] min-h-screen">
+            {children}
+          </div>
           <Footer />
         </SmoothScroll>
       </body>

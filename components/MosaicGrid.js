@@ -10,24 +10,11 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function MosaicGrid() {
   const containerRef = useRef(null);
-  const titleRef = useRef(null);
   
   // Triple the data for a seamless infinite loop
   const loopData = [...projectsData, ...projectsData, ...projectsData];
 
   useEffect(() => {
-    // Parallax Title
-    gsap.to(titleRef.current, {
-      yPercent: -20,
-      ease: "none",
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: true
-      }
-    });
-
     // Staggered reveals for images
     const images = gsap.utils.toArray('.mosaic-item');
     images.forEach((img, i) => {
@@ -71,16 +58,6 @@ export default function MosaicGrid() {
   return (
     <div ref={containerRef} className="relative w-full bg-[var(--bg-color)] py-24 overflow-hidden">
       
-      {/* Massive Background Watermark */}
-      <div 
-        ref={titleRef}
-        className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center pointer-events-none z-0"
-      >
-        <h1 className="text-[20vw] font-playfair font-black text-[var(--text-primary)]/5 uppercase tracking-[0.1em] select-none leading-none">
-          VISION
-        </h1>
-      </div>
-
       <div className="container mx-auto px-6 relative z-10">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-8">
           

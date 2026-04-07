@@ -1,9 +1,18 @@
+"use client";
+
 import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="w-full bg-[var(--bg-color)] border-t border-[var(--text-primary)]/10 py-16 md:py-24">
-      <div className="container mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8">
+    <footer className="footer-reveal sticky bottom-0 -z-10 w-full bg-[var(--bg-color)] border-t border-[var(--text-primary)]/10 py-16 md:py-24 overflow-hidden">
+      {/* Massive Static Background Watermark — centered in footer */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center pointer-events-none z-0">
+        <h1 className="text-[20vw] font-playfair font-black text-[var(--text-primary)]/5 uppercase tracking-[0.1em] select-none leading-none">
+          VISION
+        </h1>
+      </div>
+
+      <div className="container mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8 relative z-10">
         
         {/* Brand Section */}
         <div className="col-span-1 md:col-span-2">
